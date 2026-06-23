@@ -1,0 +1,36 @@
+name: Release
+
+# Builds the Windows installer + portable on a tag push and publishes them as a
+# GitHub Release (with latest.yml) so electron-updater can auto-update clients.
+# CI runners are elevated, so winCodeSign extraction (macOS symlinks) succeeds —
+# which it can't on a non-admin local Windows machine.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build bundles
+        run: npm run build
+
+      - name: Build & publish installer
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

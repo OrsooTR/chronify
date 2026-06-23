@@ -1,0 +1,20 @@
+// Wraps build/icon.png into build/icon.ico (PNG-in-ICO, supported on Vista+).
+import fs from 'node:fs'
+import path from 'node:path'
+
+const png = fs.readFileSync(path.join('build', 'icon.png'))
+const header = Buffer.alloc(6 + 16)
+header.writeUInt16LE(0, 0) // reserved
+header.writeUInt16LE(1, 2) // type: icon
+header.writeUInt16LE(1, 4) // count
+// ICONDIRENTRY
+header.writeUInt8(0, 6) // width 0 => 256
+header.writeUInt8(0, 7) // height 0 => 256
+header.writeUInt8(0, 8) // colors
+header.writeUInt8(0, 9) // reserved
+header.writeUInt16LE(1, 10) // planes
+header.writeUInt16LE(32, 12) // bpp
+header.writeUInt32LE(png.length, 14) // size
+header.writeUInt32LE(6 + 16, 18) // offset
+fs.writeFileSync(path.join('build', 'icon.ico'), Buffer.concat([header, png]))
+console.log('wrote build/icon.ico')

@@ -47,7 +47,8 @@
       {
         "provider": "github",
         "owner": "OrsooTR",
-        "repo": "chronify"
+        "repo": "chronify",
+        "releaseType": "release"
       }
     ]
   },
